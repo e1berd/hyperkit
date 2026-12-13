@@ -1,0 +1,11 @@
+---
+// Shows the ._hs source of a component straight from the package.
+import { Code } from '@astrojs/starlight/components'
+interface Props { name: string }
+const files = import.meta.glob('../../../packages/hyperkit/src/components/*._hs', { query: '?raw', import: 'default', eager: true })
+const code = files[`../../../packages/hyperkit/src/components/${Astro.props.name}._hs`] as string
+---
+<details class="not-content my-4">
+  <summary class="cursor-pointer text-sm font-medium">Исходник: <code>src/components/{Astro.props.name}._hs</code></summary>
+  <Code code={code} lang="lua" title={`${Astro.props.name}._hs`} />
+</details>

@@ -1,0 +1,120 @@
+-- hyperkit core: small helpers shared by every hk-* component.
+-- Everything lives in the global `hk` namespace, so any data-script can call it.
+
+-- unique, stable-enough id for ARIA wiring
+def hk.uid(prefix)
+  if $hkSeq is undefined
+    set $hkSeq to 0
+  end
+  increment $hkSeq
+  return prefix + '-' + $hkSeq
+end
+
+-- give an element an id (if it has none) and return it
+def hk.ensureId(el, prefix)
+  if not el.id
+    set el.id to hk.uid(prefix)
+  end
+  return el.id
+end
+
+-- roving focus: index of the next enabled item for a navigation key
+-- Home / End jump, ArrowLeft / ArrowUp go back, anything else goes forward; wraps around
+def hk.nextIndex(items, current, key)
+  set count to items.length
+  set i to current
+  set step to 1
+  if key is 'Home'
+    set i to -1
+  else if key is 'End'
+    set i to count
+    set step to -1
+  else if key is 'ArrowLeft' or key is 'ArrowUp'
+    set step to -1
+  end
+  repeat count times
+    set i to i + step
+    if i < 0 then set i to count - 1 end
+    if i >= count then set i to 0 end
+    set item to items[i]
+    if not item.disabled and item.getAttribute('aria-disabled') is not 'true'
+      return i
+    end
+  end
+  return current
+end
+
+-- some native events do not bubble (toggle, close, cancel).
+-- relay them from descendants to `root` as bubbling `child:<name>` events,
+-- with the original element in detail.origin
+def hk.relay(root, names)
+  if root.__hkRelay then return end
+  set root.__hkRelay to true
+  js(root, names)
+    for (const name of names.split(' ')) {
+      root.addEventListener(name, (e) => {
+        if (e.target === root) return
+        root.dispatchEvent(new CustomEvent('child:' + name, {
+          bubbles: true,
+          detail: { origin: e.target, newState: e.newState, oldState: e.oldState }
+        }))
+      }, true)
+    }
+  end
+end
+
+-- tie a floating element to its anchor with CSS anchor positioning
+def hk.anchor(anchorEl, floating)
+  set name to '--' + hk.uid('hk-anchor')
+  if anchorEl.style.anchorName
+    set name to anchorEl.style.anchorName
+  else
+    set anchorEl.style.anchorName to name
+  end
+  set floating.style.positionAnchor to name
+end
+
+-- animate out (via data-state="closed" + CSS transitions), then remove
+def hk.dismiss(el)
+  if el.dataset.state is 'closed' then return end
+  set el.dataset.state to 'closed'
+  settle el
+  remove el
+end
+
+-- sync data-state / aria-expanded of an <hk-dialog> with its <dialog>
+def hk.dialogState(root)
+  set dlg to first <dialog/> in root
+  if not dlg then return end
+  set state to 'closed'
+  if dlg.open then set state to 'open' end
+  set prev to root.dataset.state
+  if prev is state then return end
+  set root.dataset.state to state
+  set dlg.dataset.state to state
+  for trigger in <[data-part='trigger']/> in root
+    set trigger's @aria-expanded to (dlg.open as String)
+  end
+  if prev then send hk:change(open: dlg.open) to root end
+end
+
+-- number from a data-* attribute, with a fallback
+def hk.num(el, name, fallback)
+  set raw to el.getAttribute(name)
+  if raw is null then return fallback end
+  set n to raw as Number
+  if isNaN(n) then return fallback end
+  return n
+end
+
+-- set the state of an <hk-switch>
+def hk.switchState(root, checked)
+  set button to first <[role='switch']/> in root
+  set input to first <input/> in root
+  set state to 'unchecked'
+  if checked then set state to 'checked' end
+  set button's @aria-checked to (checked as String)
+  set button.dataset.state to state
+  set root.dataset.state to state
+  if input then set input.value to (checked as String) end
+end

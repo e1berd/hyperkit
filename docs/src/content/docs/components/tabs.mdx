@@ -1,0 +1,43 @@
+---
+title: Tabs
+description: Вкладки с клавиатурной навигацией и ленивой загрузкой через htmx
+sidebar:
+  order: 1
+---
+import Demo from '../../../components/Demo.astro'
+import Source from '../../../components/Source.astro'
+
+<Demo name="tabs" />
+
+## Анатомия
+
+```html
+<hk-tabs data-orientation="horizontal">
+  <div role="tablist">
+    <button role="tab">…</button>          <!-- aria-selected="true" — начальная вкладка -->
+  </div>
+  <div role="tabpanel">…</div>              <!-- пары по порядку -->
+</hk-tabs>
+```
+
+`id`, `aria-controls`, `aria-labelledby`, `tabindex` и `hidden` hyperkit выставит сам.
+Отключённая вкладка (`disabled`) пропускается при навигации.
+
+## API
+
+| | |
+| --- | --- |
+| `data-orientation="vertical"` | стрелки ↑ ↓ вместо ← → |
+| `data-state` на tab / tabpanel | `active` / `inactive` |
+| событие `hk:change(index, tab, panel)` | на `<hk-tabs>` |
+| событие `hk:show` | на панели, которая стала видимой |
+| `send hk:select(index: 1) to <hk-tabs/>` | выбрать вкладку снаружи |
+| `send hk:refresh to <hk-tabs/>` | пересобрать после вставки новых вкладок |
+
+**Клавиатура:** ← → (или ↑ ↓), Home, End; вкладка выбирается при фокусе.
+
+## Ленивая панель через htmx
+
+<Demo name="tabs-htmx" />
+
+<Source name="tabs" />

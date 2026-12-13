@@ -1,0 +1,5 @@
+---
+// One <hk-toaster> for the page; the toast demos and the htmx demos send hk:toast to it.
+import source from '../demos/toaster.html?raw'
+---
+<div class="not-content" set:html={source} />

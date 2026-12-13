@@ -1,0 +1,71 @@
+---
+title: Стилизация (Tailwind v4)
+description: data-state, aria-* и варианты Tailwind CSS v4
+---
+
+Компоненты не несут ни одного цвета. Они выставляют атрибуты — вы стилизуете по ним.
+
+## Атрибуты состояния
+
+| атрибут | значения | где |
+| --- | --- | --- |
+| `data-state` | `open` / `closed` | dialog, menu, tooltip, accordion (`<details>`), toast |
+| `data-state` | `active` / `inactive` | tab, tabpanel |
+| `data-state` | `checked` / `unchecked` | switch |
+| `data-variant` | любое (`success`, `error`, …) | toast |
+| `aria-selected`, `aria-expanded`, `aria-checked` | `true` / `false` | по ARIA |
+
+## Варианты из `hyperkit/tailwind.css`
+
+```css
+@custom-variant state-open (&[data-state="open"]);
+@custom-variant state-closed (&[data-state="closed"]);
+@custom-variant state-active (&[data-state="active"]);
+@custom-variant state-inactive (&[data-state="inactive"]);
+@custom-variant state-checked (&[data-state="checked"]);
+@custom-variant state-unchecked (&[data-state="unchecked"]);
+@custom-variant toast-success (&[data-variant="success"]);
+@custom-variant toast-error (&[data-variant="error"]);
+@custom-variant popover-open (&:popover-open);
+```
+
+Tailwind v4 сам комбинирует их с `group-*`, `peer-*` и `in-*`:
+
+```html
+<details class="group">
+  <summary>Вопрос <span class="group-state-open:rotate-45">+</span></summary>
+</details>
+
+<button role="switch" class="state-checked:bg-indigo-600">
+  <span class="in-state-checked:translate-x-5"></span>
+</button>
+```
+
+Без нашего CSS работает то же самое через встроенные варианты: `data-[state=open]:`, `aria-selected:`, `open:`.
+
+## Анимации без JavaScript
+
+Диалоги и поповеры открываются в top layer, поэтому вход/выход делается на чистом CSS —
+`starting:` (`@starting-style`) и `transition-discrete` в Tailwind v4:
+
+```html
+<dialog class="opacity-0 transition-all transition-discrete
+               open:opacity-100 starting:open:opacity-0
+               backdrop:bg-black/50">
+```
+
+Тосты исчезают так: hyperkit ставит `data-state="closed"`, ждёт конца transition (`settle`) и удаляет элемент.
+
+## Позиционирование поповеров
+
+Меню и подсказки связываются с триггером через **CSS anchor positioning** (`anchor-name` / `position-anchor`
+ставит компонент). Остаётся выбрать сторону:
+
+| утилита | `position-area` |
+| --- | --- |
+| `anchor-bottom` | `bottom span-right`, с переворотом |
+| `anchor-bottom-end` | `bottom span-left` |
+| `anchor-top` | `top` |
+| `anchor-right` | `right` |
+
+Или напишите своё: `[position-area:left] [position-try-fallbacks:flip-inline]`.

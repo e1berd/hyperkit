@@ -1,0 +1,13 @@
+<hk-dialog>
+  <button data-part="trigger" class="rounded-lg bg-accent-600 px-4 py-2 text-sm font-medium text-white hover:bg-accent-700 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 outline-none">
+    Удалить проект
+  </button>
+  <dialog class="m-auto w-[min(26rem,calc(100%-2rem))] rounded-2xl bg-white p-6 text-zinc-900 shadow-2xl opacity-0 scale-95 transition-all transition-discrete duration-200 backdrop:bg-zinc-950/50 backdrop:opacity-0 backdrop:transition-all backdrop:transition-discrete backdrop:duration-200 open:opacity-100 open:scale-100 open:backdrop:opacity-100 starting:open:opacity-0 starting:open:scale-95 starting:open:backdrop:opacity-0 dark:bg-zinc-900 dark:text-zinc-100">
+    <h2 data-part="title" class="text-lg font-semibold">Удалить проект?</h2>
+    <p data-part="description" class="mt-2 text-sm text-zinc-500">Действие необратимо. Все данные проекта будут удалены.</p>
+    <div class="mt-6 flex justify-end gap-2">
+      <button data-part="close" class="rounded-lg px-4 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">Отмена</button>
+      <button data-part="close" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">Удалить</button>
+    </div>
+  </dialog>
+</hk-dialog>

@@ -1,0 +1,23 @@
+<hk-accordion class="w-full max-w-md divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+  <details name="faq" class="group" open>
+    <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium outline-none focus-visible:bg-zinc-100 dark:focus-visible:bg-zinc-800 [&::-webkit-details-marker]:hidden">
+      Это правда headless?
+      <span class="text-zinc-400 transition group-state-open:rotate-45">+</span>
+    </summary>
+    <div class="px-4 pb-4 text-sm text-zinc-600 dark:text-zinc-400">Да. Компонент не рисует ни одного пикселя — только состояния и доступность.</div>
+  </details>
+  <details name="faq" class="group">
+    <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium outline-none focus-visible:bg-zinc-100 dark:focus-visible:bg-zinc-800 [&::-webkit-details-marker]:hidden">
+      Видно ли содержимое поисковикам?
+      <span class="text-zinc-400 transition group-state-open:rotate-45">+</span>
+    </summary>
+    <div class="px-4 pb-4 text-sm text-zinc-600 dark:text-zinc-400">Да: это обычный &lt;details&gt;, текст лежит прямо в HTML.</div>
+  </details>
+  <details name="faq" class="group">
+    <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium outline-none focus-visible:bg-zinc-100 dark:focus-visible:bg-zinc-800 [&::-webkit-details-marker]:hidden">
+      Можно открыть несколько сразу?
+      <span class="text-zinc-400 transition group-state-open:rotate-45">+</span>
+    </summary>
+    <div class="px-4 pb-4 text-sm text-zinc-600 dark:text-zinc-400">Уберите одинаковый атрибут name у &lt;details&gt;.</div>
+  </details>
+</hk-accordion>

@@ -1,0 +1,36 @@
+-- <hk-accordion>
+-- parts: <details> > <summary> + content. Native details does the heavy lifting:
+--   give every <details> the same name="..." to allow only one open item (exclusive accordion)
+-- state: each <details> gets data-state="open|closed" (Tailwind's open: / group-open: also work)
+-- keyboard: ArrowUp / ArrowDown / Home / End move between summaries
+-- events: hk:toggle(item, open) on <hk-accordion>
+
+on hk:mount or hk:refresh
+  call hk.relay(me, 'toggle')
+  for item in <details/> in me
+    if item.open
+      set item's @data-state to 'open'
+    else
+      set item's @data-state to 'closed'
+    end
+  end
+end
+
+on child:toggle(origin)
+  if origin.tagName is not 'DETAILS' then exit end
+  if origin.open
+    set origin's @data-state to 'open'
+  else
+    set origin's @data-state to 'closed'
+  end
+  send hk:toggle(item: origin, open: origin.open) to me
+end
+
+on keydown(key) in <summary/>
+  set summary to it
+  if key is not 'ArrowUp' and key is not 'ArrowDown' and key is not 'Home' and key is not 'End' then exit end
+  halt the event's default
+  set list to (<details > summary/> in me) as Array
+  set i to hk.nextIndex(list, list.indexOf(summary), key)
+  call list[i].focus()
+end

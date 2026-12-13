@@ -1,0 +1,26 @@
+---
+title: Accordion
+description: Аккордеон на нативном details
+sidebar:
+  order: 2
+---
+import Demo from '../../../components/Demo.astro'
+import Source from '../../../components/Source.astro'
+
+<Demo name="accordion" />
+
+Основа — `<details>`: открытие, закрытие и режим «только один открыт» (одинаковый `name`) даёт браузер.
+Текст лежит в HTML и индексируется, браузерный поиск по странице раскрывает нужный пункт.
+hyperkit добавляет `data-state`, событие и стрелки.
+
+## API
+
+| | |
+| --- | --- |
+| `name="…"` на `<details>` | эксклюзивный режим (нативно) |
+| `data-state` на `<details>` | `open` / `closed` |
+| событие `hk:toggle(item, open)` | на `<hk-accordion>` |
+
+**Клавиатура:** ↑ ↓ Home End — между заголовками; Enter / Space — открыть (нативно).
+
+<Source name="accordion" />

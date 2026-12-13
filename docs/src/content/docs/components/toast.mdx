@@ -1,0 +1,51 @@
+---
+title: Toast
+description: Уведомления из hyperscript, JS или заголовка HX-Trigger
+sidebar:
+  order: 7
+---
+import Demo from '../../../components/Demo.astro'
+import Source from '../../../components/Source.astro'
+import Toaster from '../../../components/Toaster.astro'
+import { Code } from '@astrojs/starlight/components'
+import toaster from '../../../demos/toaster.html?raw'
+
+<Toaster />
+
+<Demo name="toast" />
+
+## Toaster
+
+Один на страницу. Разметку тоста задаёт `<template>` — вы полностью контролируете вид.
+
+<Code code={toaster.trim()} lang="html" title="toaster.html (уже стоит на этой странице)" />
+
+## Как показать тост
+
+```html
+<!-- _hyperscript -->
+<button data-script="on click send hk:toast(title: 'Готово') to document">…</button>
+```
+
+```js
+// JavaScript
+document.dispatchEvent(new CustomEvent('hk:toast', { detail: { title: 'Готово', variant: 'success' } }))
+```
+
+```http
+HX-Trigger: {"hk:toast": {"title": "Готово", "description": "…", "variant": "success"}}
+```
+
+## API
+
+| | |
+| --- | --- |
+| `title`, `description` | текст (вставляется как `textContent`, без HTML) |
+| `variant` | попадает в `data-variant` — `toast-success:` / `toast-error:` |
+| `duration` | мс; `0` — висит, пока не закроют |
+| `data-duration` на toaster | по умолчанию 5000 |
+| `[data-part=close]` | закрыть |
+
+Наведение или фокус внутри тоста ставит таймер на паузу.
+
+<Source name="toaster" />

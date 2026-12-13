@@ -1,0 +1,11 @@
+<hk-tabs class="w-full max-w-md">
+  <div role="tablist" aria-label="Проект" class="flex border-b border-zinc-200 dark:border-zinc-800">
+    <button role="tab" class="-mb-px border-b-2 border-transparent px-4 py-2 text-sm text-zinc-500 state-active:border-accent-500 state-active:text-zinc-900 dark:state-active:text-white">Обзор</button>
+    <button role="tab" class="-mb-px border-b-2 border-transparent px-4 py-2 text-sm text-zinc-500 state-active:border-accent-500 state-active:text-zinc-900 dark:state-active:text-white">Активность</button>
+  </div>
+  <div role="tabpanel" class="py-4 text-sm">Статичная панель — контент уже в HTML.</div>
+  <!-- loaded by htmx the first time the tab is shown -->
+  <div role="tabpanel" class="py-4 text-sm" hx-get="/demo/tab/activity" hx-trigger="hk:show once">
+    <p class="animate-pulse text-zinc-400">Загрузка…</p>
+  </div>
+</hk-tabs>

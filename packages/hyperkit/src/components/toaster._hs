@@ -1,0 +1,59 @@
+-- <hk-toaster>
+-- parts: <template> — markup of ONE toast, with [data-part=title] [data-part=description] [data-part=close]
+--        [data-part=viewport] — the list toasts go into (defaults to <hk-toaster> itself)
+-- attrs: data-duration — ms before a toast hides (default 5000, 0 = stays until closed)
+-- api:   send hk:toast(title: 'Saved', description: '...', variant: 'success') to document
+--        or from the server: HX-Trigger: {"hk:toast": {"title": "Saved"}}
+-- state: each toast gets data-state="open|closed" and data-variant; hover pauses the timer
+
+on hk:mount or hk:refresh
+  set :template to first <template/> in me
+  set :viewport to first <[data-part='viewport']/> in me
+  if not :viewport then set :viewport to me end
+  if not :viewport.hasAttribute('aria-live') then set :viewport's @aria-live to 'polite' end
+end
+
+on every hk:toast(title, description, variant, duration, value) from document
+  if not :template then exit end
+  set toast to :template.content.firstElementChild.cloneNode(true)
+  if not toast.dataset.part then set toast.dataset.part to 'toast' end
+  set text to title
+  if text is undefined or text is null then set text to value end
+  set titleEl to first <[data-part='title']/> in toast
+  if titleEl
+    if text is undefined or text is null
+      remove titleEl
+    else
+      set titleEl.textContent to text
+    end
+  end
+  set descEl to first <[data-part='description']/> in toast
+  if descEl
+    if description is undefined or description is null
+      remove descEl
+    else
+      set descEl.textContent to description
+    end
+  end
+  if variant
+    set toast.dataset.variant to variant
+  else
+    set toast.dataset.variant to 'default'
+  end
+  set toast.dataset.state to 'open'
+  put toast at the end of :viewport
+  call _hyperscript.process(toast)
+  set ms to duration
+  if ms is undefined or ms is null then set ms to hk.num(me, 'data-duration', 5000) end
+  if ms is 0 then exit end
+  wait ms
+  repeat while toast.matches(':hover, :focus-within')
+    wait 300ms
+  end
+  call hk.dismiss(toast)
+end
+
+on click in <[data-part='close']/>
+  set toast to it.closest("[data-part='toast']")
+  if toast then call hk.dismiss(toast) end
+end

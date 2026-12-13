@@ -1,0 +1,11 @@
+{
+  "name": "hyperkit-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "docs"],
+  "scripts": {
+    "build": "npm run build -w hyperkit && npm run build -w docs",
+    "dev": "npm run build -w hyperkit && npm run dev -w docs",
+    "watch:kit": "npm run watch -w hyperkit"
+  }
+}

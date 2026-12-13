@@ -1,0 +1,57 @@
+---
+title: htmx 4
+description: Как hyperkit работает вместе с htmx 4
+---
+import Demo from '../../components/Demo.astro'
+import Toaster from '../../components/Toaster.astro'
+
+<Toaster />
+
+htmx 4 — переписанная с нуля версия на `fetch()`. Для работы с hyperkit важно:
+
+- **Наследование явное**: `hx-target:inherited="#out"` на родителе, иначе дети его не видят.
+- **События переименованы** в стиле `htmx:фаза:действие`: `htmx:after:swap`, `htmx:config:request`…
+- **Все ответы свапаются**, кроме 204 и 304 (раньше 4xx/5xx — нет).
+- _hyperscript 0.9.9x сам дружит с htmx 4: обрабатывает вставленный htmx контент (`htmx:after:process`)
+  и добавляет расширение `hs-include`.
+
+## События компонентов как триггеры
+
+Все события hyperkit всплывают, поэтому их удобно ловить в `hx-trigger`:
+
+| событие | от кого | пример |
+| --- | --- | --- |
+| `hk:show` | панель вкладки при первом показе | `hx-trigger="hk:show once"` — ленивая вкладка |
+| `hk:change` | switch, tabs, dialog | `hx-trigger="hk:change"` на форме |
+| `hk:select` | menu | `hx-trigger="hk:select"` |
+
+<Demo name="tabs-htmx" />
+
+## Сервер → тост через `HX-Trigger`
+
+`<hk-toaster>` слушает `hk:toast` на `document`. Серверу достаточно вернуть заголовок:
+
+```http
+HTTP/1.1 204 No Content
+HX-Trigger: {"hk:toast": {"title": "Сохранено", "variant": "success"}}
+```
+
+:::caution[Не-ASCII в заголовках]
+Значения HTTP-заголовков — только ASCII. Кириллицу в JSON для `HX-Trigger` экранируйте как `\uXXXX`
+(в Python — `json.dumps(..., ensure_ascii=True)`, по умолчанию так и есть; в JS — заменой `[\u007f-\uffff]`).
+:::
+
+Переключите switch: форма делает `POST /demo/settings`, «сервер» отвечает 204 с `HX-Trigger`.
+
+<Demo name="switch" />
+
+:::note[Демо-сервер]
+На этом сайте нет бэкенда. В htmx 4 у запроса можно подменить `fetch` в событии `htmx:config:request` —
+так `docs/src/scripts/demo-server.js` отвечает на `/demo/*` прямо в браузере.
+:::
+
+## Диалог с контентом с сервера
+
+Триггер диалога может быть и htmx-элементом: клик открывает диалог сразу, а контент догружается в него.
+
+<Demo name="dialog-htmx" />

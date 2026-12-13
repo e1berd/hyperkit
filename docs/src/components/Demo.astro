@@ -1,0 +1,14 @@
+---
+// Renders a demo from src/demos/<name>.html: live preview + its exact source.
+import { Code } from '@astrojs/starlight/components'
+
+interface Props { name: string; title?: string }
+const { name, title } = Astro.props
+const demos = import.meta.glob('../demos/*.html', { query: '?raw', import: 'default', eager: true })
+const source = demos[`../demos/${name}.html`] as string
+if (!source) throw new Error(`demo not found: ${name}`)
+---
+<div class="not-content my-6 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+  <div class="flex min-h-40 items-center justify-center bg-zinc-50 p-8 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100" set:html={source} />
+</div>
+<Code code={source.trim()} lang="html" title={title ?? `${name}.html`} />

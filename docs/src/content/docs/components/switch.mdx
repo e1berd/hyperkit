@@ -1,0 +1,36 @@
+---
+title: Switch
+description: Переключатель с поддержкой форм и htmx
+sidebar:
+  order: 5
+---
+import Demo from '../../../components/Demo.astro'
+import Source from '../../../components/Source.astro'
+import Toaster from '../../../components/Toaster.astro'
+
+<Toaster />
+
+<Demo name="switch" />
+
+В демо `<form hx-post hx-trigger="hk:change">`: каждое переключение отправляет форму,
+а ответ сервера показывает тост через `HX-Trigger`.
+
+## Анатомия
+
+```html
+<hk-switch>
+  <button role="switch" aria-checked="false"><span></span></button>
+  <input type="hidden" name="notifications"> <!-- value: "true" | "false" -->
+</hk-switch>
+```
+
+## API
+
+| | |
+| --- | --- |
+| `aria-checked="true"` на кнопке | начальное состояние |
+| `data-state` на `<hk-switch>` и кнопке | `checked` / `unchecked` — стилизуйте детей через `in-state-checked:` |
+| `<input name>` внутри | значение `"true"` / `"false"`, для форм и `hx-include` |
+| событие `hk:change(checked)` | на `<hk-switch>`, всплывает |
+
+<Source name="switch" />

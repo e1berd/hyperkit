@@ -1,0 +1,37 @@
+---
+title: hyperkit
+description: Headless UI-компоненты на _hyperscript для htmx 4 и Tailwind CSS v4
+template: splash
+hero:
+  tagline: Headless UI-компоненты, написанные на _hyperscript. Вы пишете разметку и Tailwind-классы — hyperkit добавляет состояние, клавиатуру и ARIA.
+  actions:
+    - text: Установка
+      link: /getting-started/
+      icon: right-arrow
+    - text: Компоненты
+      link: /components/tabs/
+      variant: minimal
+---
+import { Card, CardGrid } from '@astrojs/starlight/components'
+import Demo from '../../components/Demo.astro'
+
+<Demo name="tabs" />
+
+<CardGrid>
+  <Card title="Компоненты _hyperscript" icon="puzzle">
+    Каждый компонент — `<script type="text/hyperscript-template" component="hk-…">` из расширения
+    `component` (_hyperscript 0.9.9x). Логика лежит в отдельных файлах `._hs`.
+  </Card>
+  <Card title="Headless" icon="setting">
+    Шаблон компонента — просто `<slot/>`: на странице остаётся ваша разметка. Стили — через
+    `data-state`, `aria-*` и варианты Tailwind v4.
+  </Card>
+  <Card title="data-script вместо _" icon="seti:html">
+    Ни одного атрибута `_` в вашем HTML: используйте валидный `data-script`. hyperkit учит
+    расширение `component` читать его и в шаблонах.
+  </Card>
+  <Card title="htmx 4" icon="rocket">
+    Компоненты шлют события (`hk:change`, `hk:show`), удобные для `hx-trigger`, и сами
+    слушают `HX-Trigger` от сервера (`hk:toast`).
+  </Card>
+</CardGrid>

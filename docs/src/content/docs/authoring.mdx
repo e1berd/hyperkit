@@ -1,0 +1,54 @@
+---
+title: Свои компоненты
+description: Как писать собственные компоненты _hyperscript в стиле hyperkit
+---
+
+Компонент hyperkit — это пара: шаблон `<slot/>` и скрипт в файле `._hs`.
+
+## В пакете
+
+1. Создайте `packages/hyperkit/src/components/counter._hs`:
+
+   ```lua
+   -- <hk-counter>: [data-part=increment], [data-part=value]
+   on hk:mount
+     set :count to 0
+   end
+
+   on click in <[data-part='increment']/>
+     increment :count
+     put :count into first <[data-part='value']/> in me
+     send hk:change(count: :count) to me
+   end
+   ```
+
+2. `npm run build -w hyperkit` — появится `<hk-counter>`.
+
+## Прямо на странице
+
+hyperkit учит расширение `component` читать `data-script` у шаблонов, так что `_` не нужен и здесь:
+
+```html
+<script type="text/hyperscript-template" component="x-counter"
+        data-script="on hk:mount set :count to 0 end
+                     on click in <button/> increment :count then put :count into the first <output/> in me">
+  <slot/>
+</script>
+
+<x-counter>
+  <button>+1</button> <output>0</output>
+</x-counter>
+```
+
+:::caution
+`hk:mount` hyperkit шлёт только своим тегам (`hk-*`). В своих страничных компонентах
+используйте `init wait a tick then …` или делегирование `on click in <…/>`, которому не нужен init.
+:::
+
+## Правила, которых держится hyperkit
+
+- **Делегирование** — `on click in <[role='tab']/>` вместо `from`: работает и с тем, что вставил htmx.
+- **Состояние в атрибутах** — `data-state` + ARIA, никаких классов.
+- **Нативная платформа в первую очередь** — `<dialog>`, `popover`, `<details name>`, anchor positioning.
+- **События наружу** — `hk:*` с деталями, всплывают.
+- **Общие функции** — в `core._hs` под пространством имён `hk`.

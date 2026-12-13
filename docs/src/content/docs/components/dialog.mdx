@@ -1,0 +1,41 @@
+---
+title: Dialog
+description: Модальное окно на нативном dialog
+sidebar:
+  order: 3
+---
+import Demo from '../../../components/Demo.astro'
+import Source from '../../../components/Source.astro'
+
+<Demo name="dialog" />
+
+Модальность, ловушка фокуса, Esc и top layer — от `<dialog>`. hyperkit добавляет: триггеры,
+закрытие по фону, `aria-labelledby` / `aria-describedby` из частей, `data-state` и блокировку прокрутки страницы.
+
+## Анатомия
+
+```html
+<hk-dialog>
+  <button data-part="trigger">Открыть</button>
+  <dialog>
+    <h2 data-part="title">…</h2>
+    <p data-part="description">…</p>
+    <button data-part="close">Закрыть</button>
+  </dialog>
+</hk-dialog>
+```
+
+## API
+
+| | |
+| --- | --- |
+| `data-dismissable="false"` | не закрывать по клику на фон |
+| `data-state` на `<hk-dialog>` и `<dialog>` | `open` / `closed` |
+| `send hk:open to #id` / `send hk:close to #id` | открыть / закрыть откуда угодно |
+| событие `hk:change(open)` | после открытия и закрытия |
+
+## С контентом от htmx
+
+<Demo name="dialog-htmx" />
+
+<Source name="dialog" />

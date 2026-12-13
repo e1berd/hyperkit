@@ -1,0 +1,28 @@
+-- <hk-switch>
+-- parts: button[role=switch] (aria-checked="true" to start on)
+--        optional <input name="..."> — its value is kept at "true" / "false" for forms and hx-include
+-- state: <hk-switch> and the button get data-state="checked|unchecked"
+-- events: hk:change(checked) on <hk-switch> — perfect for hx-trigger="hk:change"
+
+on hk:mount or hk:refresh
+  set :button to first <[role='switch']/> in me
+  set :input to first <input/> in me
+  if not :button then exit end
+  if :button.tagName is 'BUTTON' and not :button.hasAttribute('type') then set :button's @type to 'button' end
+  call hk.switchState(me, :button.getAttribute('aria-checked') is 'true')
+end
+
+on click in <[role='switch']/>
+  if :button.disabled or :button.getAttribute('aria-disabled') is 'true' then exit end
+  set checked to :button.getAttribute('aria-checked') is not 'true'
+  call hk.switchState(me, checked)
+  send hk:change(checked: checked) to me
+end
+
+-- also toggle with Enter / Space on non-button switches (e.g. <div role="switch" tabindex="0">)
+on keydown(key) in <[role='switch']/>
+  if :button.tagName is 'BUTTON' then exit end
+  if key is not ' ' and key is not 'Enter' then exit end
+  halt the event's default
+  call :button.click()
+end

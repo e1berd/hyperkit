@@ -1,0 +1,80 @@
+-- <hk-tabs>
+-- parts: [role=tablist] > [role=tab] ...   [role=tabpanel] ...  (paired by order)
+-- attrs: data-orientation="vertical" (arrow up/down instead of left/right)
+-- state: tab & panel get data-state="active|inactive", tab gets aria-selected
+-- events: hk:change(index, tab, panel) on <hk-tabs>, hk:show on the newly shown panel
+-- api: send hk:select(index: 2) to <hk-tabs/>
+
+on hk:mount or hk:refresh
+  set :tabs to (<[role='tab']/> in me) as Array
+  set :panels to (<[role='tabpanel']/> in me) as Array
+  set :vertical to (@data-orientation is 'vertical')
+  set list to first <[role='tablist']/> in me
+  if list and :vertical then set list's @aria-orientation to 'vertical' end
+  set selected to 0
+  for tab in :tabs index i
+    call hk.ensureId(tab, 'hk-tab')
+    if tab.getAttribute('aria-selected') is 'true' then set selected to i end
+  end
+  for panel in :panels index i
+    call hk.ensureId(panel, 'hk-tabpanel')
+    if not panel.hasAttribute('tabindex') then set panel's @tabindex to '0' end
+    set tab to :tabs[i]
+    if tab
+      set tab's @aria-controls to panel.id
+      set panel's @aria-labelledby to tab.id
+    end
+  end
+  if :current is not undefined then set selected to :current end
+  set :current to undefined
+  send hk:select(index: selected, focus: false) to me
+end
+
+on hk:select(index, focus)
+  if index < 0 or index >= :tabs.length then exit end
+  for tab in :tabs index i
+    set panel to :panels[i]
+    if i is index
+      set tab's @aria-selected to 'true'
+      set tab's @tabindex to '0'
+      set tab's @data-state to 'active'
+      if panel
+        set panel.hidden to false
+        set panel's @data-state to 'active'
+      end
+    else
+      set tab's @aria-selected to 'false'
+      set tab's @tabindex to '-1'
+      set tab's @data-state to 'inactive'
+      if panel
+        set panel.hidden to true
+        set panel's @data-state to 'inactive'
+      end
+    end
+  end
+  if focus then call :tabs[index].focus() end
+  if :current is not index
+    set :current to index
+    send hk:change(index: index, tab: :tabs[index], panel: :panels[index]) to me
+    if :panels[index] then send hk:show to :panels[index] end
+  end
+end
+
+on click in <[role='tab']/>
+  set i to :tabs.indexOf(it)
+  if i >= 0 then send hk:select(index: i, focus: true) to me end
+end
+
+on keydown(key) in <[role='tab']/>
+  set tab to it
+  set prevKey to 'ArrowLeft'
+  set nextKey to 'ArrowRight'
+  if :vertical
+    set prevKey to 'ArrowUp'
+    set nextKey to 'ArrowDown'
+  end
+  if key is not prevKey and key is not nextKey and key is not 'Home' and key is not 'End' then exit end
+  halt the event's default
+  set i to hk.nextIndex(:tabs, :tabs.indexOf(tab), key)
+  send hk:select(index: i, focus: true) to me
+end

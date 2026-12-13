@@ -1,0 +1,15 @@
+<div class="flex items-center gap-4" data-script="on hk:select(value) put value into #menu-picked">
+<hk-menu>
+  <button data-part="trigger" class="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-100 state-open:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:state-open:bg-zinc-800">
+    Действия <span aria-hidden="true" class="text-zinc-400">▾</span>
+  </button>
+  <div popover class="anchor-bottom mt-1 min-w-48 rounded-xl border border-zinc-200 bg-white p-1 text-sm text-zinc-900 shadow-lg dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
+    <button role="menuitem" data-value="edit" class="flex w-full rounded-md px-3 py-1.5 text-left outline-none focus:bg-accent-600 focus:text-white">Редактировать</button>
+    <button role="menuitem" data-value="duplicate" class="flex w-full rounded-md px-3 py-1.5 text-left outline-none focus:bg-accent-600 focus:text-white">Дублировать</button>
+    <button role="menuitem" data-value="archive" disabled class="flex w-full rounded-md px-3 py-1.5 text-left text-zinc-400 outline-none">Архивировать</button>
+    <div role="separator" class="my-1 h-px bg-zinc-200 dark:bg-zinc-800"></div>
+    <button role="menuitem" data-value="delete" class="flex w-full rounded-md px-3 py-1.5 text-left text-red-600 outline-none focus:bg-red-600 focus:text-white">Удалить</button>
+  </div>
+</hk-menu>
+<p class="text-sm text-zinc-500">Выбрано: <code id="menu-picked">—</code></p>
+</div>

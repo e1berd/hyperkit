@@ -1,0 +1,45 @@
+-- <hk-tooltip>
+-- parts: [data-part=trigger]  [data-part=content] (gets popover="manual" and role="tooltip")
+-- attrs: data-delay (ms before showing, default 400), data-close-delay (default 150)
+-- state: <hk-tooltip> and the content get data-state="open|closed"
+-- a11y: trigger gets aria-describedby; Escape hides; the pointer can move onto the tooltip
+--       without it disappearing (WCAG 1.4.13)
+
+on hk:mount or hk:refresh
+  set :trigger to first <[data-part='trigger']/> in me
+  set :tip to first <[data-part='content']/> in me
+  if not :trigger or not :tip then exit end
+  if not :tip.hasAttribute('popover') then set :tip's @popover to 'manual' end
+  set :tip's @role to 'tooltip'
+  set :trigger's @aria-describedby to hk.ensureId(:tip, 'hk-tooltip')
+  call hk.anchor(:trigger, :tip)
+  set @data-state to 'closed'
+  set :tip's @data-state to 'closed'
+end
+
+on every pointerover in <[data-part='trigger'], [data-part='content']/> or focusin in <[data-part='trigger']/>
+  set :want to true
+  if :tip.matches(':popover-open') then exit end
+  wait hk.num(me, 'data-delay', 400)
+  if :want and not :tip.matches(':popover-open')
+    call :tip.showPopover()
+    set @data-state to 'open'
+    set :tip's @data-state to 'open'
+  end
+end
+
+on every pointerout in <[data-part='trigger'], [data-part='content']/> or focusout in <[data-part='trigger']/>
+  if event.relatedTarget and it.contains(event.relatedTarget) then exit end
+  set :want to false
+  wait hk.num(me, 'data-close-delay', 150)
+  if not :want then send hk:hide to me end
+end
+
+on hk:hide or keydown[key is 'Escape'] from window
+  set :want to false
+  if :tip and :tip.matches(':popover-open')
+    call :tip.hidePopover()
+    set @data-state to 'closed'
+    set :tip's @data-state to 'closed'
+  end
+end

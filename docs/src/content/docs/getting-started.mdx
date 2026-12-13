@@ -1,0 +1,101 @@
+---
+title: Установка
+description: Подключение hyperkit с htmx 4, _hyperscript и Tailwind CSS v4
+---
+import { Tabs, TabItem, Steps, Aside } from '@astrojs/starlight/components'
+
+## Зависимости
+
+| пакет | версия | зачем |
+| --- | --- | --- |
+| `hyperscript.org` | ≥ 0.9.90 | язык + расширение `component` |
+| `htmx.org` | ≥ 4.0 (необязателен) | запросы к серверу |
+| `tailwindcss` | ≥ 4.0 (необязателен) | варианты `state-*` и утилиты `anchor-*` |
+
+<Steps>
+
+1. Установите пакеты:
+
+   ```sh
+   npm i hyperkit hyperscript.org htmx.org
+   ```
+
+2. Подключите скрипты. **Порядок важен**: htmx → _hyperscript → расширение `component` → hyperkit.
+
+   <Tabs>
+   <TabItem label="Бандлер (Vite, Astro…)">
+
+   ```js
+   // main.js
+   import 'htmx.org'                          // htmx 4 сам кладёт себя в window.htmx
+   import 'hyperscript.org'                   // window._hyperscript
+   import 'hyperscript.org/ext/component.js'  // <script type="text/hyperscript-template" component>
+   import { install } from 'hyperkit'
+
+   install()  // регистрирует <hk-tabs>, <hk-dialog>, …
+   ```
+
+   </TabItem>
+   <TabItem label="Обычные <script>">
+
+   ```html
+   <script src="https://unpkg.com/htmx.org@4.0.2/dist/htmx.min.js"></script>
+   <script src="https://unpkg.com/hyperscript.org@0.9.94/dist/_hyperscript.min.js"></script>
+   <script src="https://unpkg.com/hyperscript.org@0.9.94/dist/ext/component.min.js"></script>
+   <!-- ставится сам в window._hyperscript -->
+   <script src="/vendor/hyperkit/hyperkit.iife.js"></script>
+   ```
+
+   </TabItem>
+   </Tabs>
+
+3. Подключите Tailwind v4 и CSS hyperkit:
+
+   ```css
+   /* app.css */
+   @import "tailwindcss";
+   @import "hyperkit/tailwind.css";
+   ```
+
+4. Пишите разметку:
+
+   ```html
+   <hk-tabs>
+     <div role="tablist">
+       <button role="tab" class="state-active:font-bold">Один</button>
+       <button role="tab" class="state-active:font-bold">Два</button>
+     </div>
+     <div role="tabpanel">Первая панель</div>
+     <div role="tabpanel">Вторая панель</div>
+   </hk-tabs>
+   ```
+
+</Steps>
+
+## Опции `install()`
+
+```js
+install(window._hyperscript, {
+  prefix: 'ui',          // <ui-tabs> вместо <hk-tabs>
+  only: ['tabs', 'menu'] // зарегистрировать только эти
+})
+```
+
+## Как это устроено
+
+- Исходники — файлы `._hs`: `src/core._hs` (общие функции `hk.*`) и
+  `src/components/<имя>._hs` (скрипт компонента `hk-<имя>`).
+- `npm run build` встраивает их в `dist/hyperkit.js` (ESM) и `dist/hyperkit.iife.js`.
+- `install()` выполняет `core._hs`, создаёт для каждого компонента
+  `<script type="text/hyperscript-template" component="hk-…">` с шаблоном `<slot/>` и отдаёт его расширению `component`.
+- Расширение рендерит шаблон в микротаске уже после `init`, поэтому компоненты стартуют по событию **`hk:mount`**,
+  которое hyperkit шлёт, когда дети на месте.
+
+<Aside type="caution" title="Особенности расширения component">
+- Содержимое `<hk-…>` проходит через шаблонизатор _hyperscript: `${…}` в нём будет вычислено, а строка,
+  начинающаяся с `-- `, считается комментарием.
+- Не вешайте свой `data-script` прямо на `<hk-…>` — на этом элементе живёт скрипт компонента.
+  Слушайте события `hk:*` на обёртке: они всплывают.
+- До регистрации компонента расширение прячет `:not(:defined)` через `visibility: hidden`.
+  Разметка при этом есть в HTML — поисковики её видят.
+</Aside>

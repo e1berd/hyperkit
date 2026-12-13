@@ -1,0 +1,33 @@
+---
+title: Tooltip
+description: Подсказка на popover и anchor positioning
+sidebar:
+  order: 6
+---
+import Demo from '../../../components/Demo.astro'
+import Source from '../../../components/Source.astro'
+
+<Demo name="tooltip" />
+
+Показывается при наведении и фокусе с задержкой, скрывается по Esc; на неё можно навести курсор,
+и она не пропадёт (WCAG 1.4.13). Работает в top layer — не обрезается `overflow: hidden`.
+
+## Анатомия
+
+```html
+<hk-tooltip data-delay="400">
+  <button data-part="trigger">?</button>
+  <div data-part="content" class="anchor-top">Текст подсказки</div>
+</hk-tooltip>
+```
+
+## API
+
+| | |
+| --- | --- |
+| `data-delay` | мс до показа, по умолчанию 400 |
+| `data-close-delay` | мс до скрытия, по умолчанию 150 |
+| `data-state` на `<hk-tooltip>` и content | `open` / `closed` |
+| `send hk:hide to …` | скрыть |
+
+<Source name="tooltip" />

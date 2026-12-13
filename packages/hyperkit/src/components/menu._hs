@@ -1,0 +1,94 @@
+-- <hk-menu>
+-- parts: [data-part=trigger]  [popover] (role="menu" is added if missing)
+--        items: [role=menuitem] | [role=menuitemcheckbox] | [role=menuitemradio]
+-- attrs: data-close-on-select="false" — keep the menu open after picking an item
+-- state: <hk-menu>, trigger and content get data-state="open|closed"; checkbox items toggle aria-checked
+-- keyboard: Enter/Space/ArrowDown/ArrowUp on the trigger open; ArrowUp/ArrowDown/Home/End move;
+--           Escape and outside clicks close (native popover light dismiss); Tab closes
+-- events: hk:select(item, value) and hk:toggle(open) on <hk-menu>
+-- position: the content is tied to the trigger with CSS anchor positioning
+--           (use position-area / position-try in your classes, see the docs)
+
+on hk:mount or hk:refresh
+  call hk.relay(me, 'toggle')
+  set :trigger to first <[data-part='trigger']/> in me
+  set :content to first <[popover]/> in me
+  if not :trigger or not :content then exit end
+  set :trigger.popoverTargetElement to :content
+  set :trigger's @aria-haspopup to 'menu'
+  set :trigger's @aria-expanded to 'false'
+  set :trigger's @aria-controls to hk.ensureId(:content, 'hk-menu')
+  if not :content.hasAttribute('role') then set :content's @role to 'menu' end
+  set :content's @aria-labelledby to hk.ensureId(:trigger, 'hk-menu-trigger')
+  for item in <[role^='menuitem']/> in :content
+    set item's @tabindex to '-1'
+  end
+  call hk.anchor(:trigger, :content)
+  set @data-state to 'closed'
+  set :trigger's @data-state to 'closed'
+  set :content's @data-state to 'closed'
+end
+
+on child:toggle(origin, newState)
+  if origin is not :content then exit end
+  set state to 'closed'
+  if newState is 'open' then set state to 'open' end
+  set @data-state to state
+  set :trigger's @data-state to state
+  set :content's @data-state to state
+  set :trigger's @aria-expanded to ((newState is 'open') as String)
+  if newState is 'open'
+    set items to (<[role^='menuitem']/> in :content) as Array
+    if items.length > 0
+      set i to hk.nextIndex(items, -1, 'Home')
+      if :openedWith is 'ArrowUp' then set i to hk.nextIndex(items, items.length, 'End') end
+      call items[i].focus()
+    end
+  end
+  set :openedWith to null
+  send hk:toggle(open: (newState is 'open')) to me
+end
+
+on keydown(key) in <[data-part='trigger']/>
+  if key is not 'ArrowDown' and key is not 'ArrowUp' then exit end
+  halt the event's default
+  set :openedWith to key
+  if not :content.matches(':popover-open') then call :content.showPopover() end
+end
+
+on keydown(key) in <[role^='menuitem']/>
+  set item to it
+  if key is 'Tab'
+    call :content.hidePopover()
+    exit
+  end
+  if key is not 'ArrowUp' and key is not 'ArrowDown' and key is not 'Home' and key is not 'End' then exit end
+  halt the event's default
+  set items to (<[role^='menuitem']/> in :content) as Array
+  set i to hk.nextIndex(items, items.indexOf(item), key)
+  call items[i].focus()
+end
+
+-- the pointer moves focus too, so hover and keyboard share one highlight (style it with focus:)
+on pointermove in <[role^='menuitem']/>
+  if document.activeElement is not it and not it.disabled then call it.focus() end
+end
+
+on click in <[role^='menuitem']/>
+  set item to it
+  if item.disabled or item.getAttribute('aria-disabled') is 'true' then exit end
+  set role to item.getAttribute('role')
+  if role is 'menuitemcheckbox'
+    set item's @aria-checked to ((item.getAttribute('aria-checked') is not 'true') as String)
+  end
+  if role is 'menuitemradio'
+    for other in <[role='menuitemradio']/> in item.parentElement
+      set other's @aria-checked to 'false'
+    end
+    set item's @aria-checked to 'true'
+  end
+  send hk:select(item: item, value: item.dataset.value) to me
+  if role is 'menuitem' and @data-close-on-select is not 'false'
+    call :content.hidePopover()
+  end
+end

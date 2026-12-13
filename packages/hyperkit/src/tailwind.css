@@ -1,0 +1,67 @@
+/*
+ * hyperkit × Tailwind CSS v4
+ *   @import "tailwindcss";
+ *   @import "hyperkit/tailwind.css";
+ *
+ * Components are headless: they only set data-state / aria-* attributes.
+ * These variants are sugar over them — `data-[state=open]:` and `aria-selected:` work just as well.
+ */
+
+@custom-variant state-open (&[data-state="open"]);
+@custom-variant state-closed (&[data-state="closed"]);
+@custom-variant state-active (&[data-state="active"]);
+@custom-variant state-inactive (&[data-state="inactive"]);
+@custom-variant state-checked (&[data-state="checked"]);
+@custom-variant state-unchecked (&[data-state="unchecked"]);
+
+/* toasts */
+@custom-variant toast-success (&[data-variant="success"]);
+@custom-variant toast-error (&[data-variant="error"]);
+
+/* popovers in the top layer */
+@custom-variant popover-open (&:popover-open);
+
+/* placing popovers next to their trigger (CSS anchor positioning; the components set the anchor) */
+@utility anchor-bottom {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-block, flip-inline;
+}
+@utility anchor-bottom-end {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-block, flip-inline;
+}
+@utility anchor-top {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  position-area: top;
+  position-try-fallbacks: flip-block;
+}
+@utility anchor-right {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  position-area: right;
+  position-try-fallbacks: flip-inline;
+}
+
+@layer base {
+  /* root elements that usually carry layout classes */
+  :where(hk-tabs, hk-accordion, hk-toaster) {
+    display: block;
+  }
+  /* pure wrappers: they should not affect layout */
+  :where(hk-dialog, hk-menu, hk-tooltip, hk-switch) {
+    display: contents;
+  }
+  /* no page scroll behind an open modal */
+  :where(html:has(hk-dialog > dialog[open]:modal)) {
+    overflow: hidden;
+  }
+}

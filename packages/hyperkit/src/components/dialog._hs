@@ -1,0 +1,54 @@
+-- <hk-dialog>
+-- parts: [data-part=trigger]  <dialog>  [data-part=title]  [data-part=description]  [data-part=close]
+-- attrs: data-dismissable="false"  — clicks on the backdrop do not close
+-- state: <hk-dialog> and <dialog> get data-state="open|closed"; trigger gets aria-expanded
+-- events: hk:open / hk:close on <hk-dialog> (send them too, to open / close from anywhere)
+-- htmx: put hx-get on the trigger and hx-target inside the dialog — it opens at once
+--       and the content streams in
+
+on hk:mount or hk:refresh
+  call hk.relay(me, 'close')
+  set :dialog to first <dialog/> in me
+  if not :dialog then exit end
+  set title to first <[data-part='title']/> in :dialog
+  set desc to first <[data-part='description']/> in :dialog
+  if title then set :dialog's @aria-labelledby to hk.ensureId(title, 'hk-dialog-title') end
+  if desc then set :dialog's @aria-describedby to hk.ensureId(desc, 'hk-dialog-desc') end
+  for trigger in <[data-part='trigger']/> in me
+    set trigger's @aria-haspopup to 'dialog'
+    set trigger's @aria-controls to hk.ensureId(:dialog, 'hk-dialog')
+  end
+  call hk.dialogState(me)
+end
+
+on click in <[data-part='trigger']/>
+  send hk:open to me
+end
+
+on hk:open
+  if :dialog and not :dialog.open
+    open :dialog
+    call hk.dialogState(me)
+  end
+end
+
+on hk:close
+  if :dialog and :dialog.open then close :dialog end
+end
+
+on click in <[data-part='close']/>
+  send hk:close to me
+end
+
+-- backdrop: the click lands on <dialog> itself but outside its box
+on click(clientX, clientY)
+  if event.target is not :dialog or @data-dismissable is 'false' then exit end
+  set r to :dialog.getBoundingClientRect()
+  if clientX < r.left or clientX > r.right or clientY < r.top or clientY > r.bottom
+    send hk:close to me
+  end
+end
+
+on child:close
+  call hk.dialogState(me)
+end

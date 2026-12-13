@@ -1,0 +1,39 @@
+---
+title: Dropdown Menu
+description: Выпадающее меню на Popover API
+sidebar:
+  order: 4
+---
+import Demo from '../../../components/Demo.astro'
+import Source from '../../../components/Source.astro'
+
+<Demo name="menu" />
+
+Открытие, закрытие по Esc и клику мимо, возврат фокуса — Popover API. Позиционирование — CSS anchor
+positioning (класс `anchor-bottom`). hyperkit: ARIA меню, фокус на первый пункт, стрелки, выбор.
+
+## Анатомия
+
+```html
+<hk-menu>
+  <button data-part="trigger">Действия</button>
+  <div popover class="anchor-bottom">
+    <button role="menuitem" data-value="edit">Редактировать</button>
+    <button role="menuitemcheckbox" aria-checked="false">Показывать скрытые</button>
+  </div>
+</hk-menu>
+```
+
+## API
+
+| | |
+| --- | --- |
+| `data-close-on-select="false"` | не закрывать после выбора |
+| `data-value` на пункте | уходит в `hk:select(value)` |
+| `role="menuitemcheckbox"` / `"menuitemradio"` | переключают `aria-checked` |
+| событие `hk:select(item, value)` | на `<hk-menu>`, всплывает |
+| событие `hk:toggle(open)` | открытие / закрытие |
+
+**Клавиатура:** Enter, Space, ↓ на триггере — открыть (↑ — с последнего пункта); ↑ ↓ Home End — пункты; Esc, Tab — закрыть.
+
+<Source name="menu" />

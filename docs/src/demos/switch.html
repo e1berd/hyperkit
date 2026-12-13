@@ -1,0 +1,10 @@
+<form class="flex items-center gap-3" hx-post="/demo/settings" hx-trigger="hk:change" hx-swap="none">
+  <hk-switch>
+    <button role="switch" aria-checked="false" aria-labelledby="notif-label"
+            class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-zinc-300 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 state-checked:bg-accent-600 dark:bg-zinc-700">
+      <span class="pointer-events-none absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform in-state-checked:translate-x-5"></span>
+    </button>
+    <input type="hidden" name="notifications">
+  </hk-switch>
+  <span id="notif-label" class="text-sm">Email-уведомления</span>
+</form>
